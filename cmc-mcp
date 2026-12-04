@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# One-command launcher: starts the MCP server without installing anything.
+#   ./cmc-mcp              live mode (reads CMC_API_KEY from env or .env)
+#   ./cmc-mcp --fixtures   offline sample-data mode
+set -euo pipefail
+cd "$(dirname "$0")"
+export PYTHONPATH="$PWD/src${PYTHONPATH:+:$PYTHONPATH}"
+exec python3 -m cmc_market_mcp "$@"

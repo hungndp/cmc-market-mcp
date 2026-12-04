@@ -1,0 +1,16 @@
+# Secrets — never commit a real key
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+dist/
+build/
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store

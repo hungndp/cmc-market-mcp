@@ -1,0 +1,48 @@
+========================================================================
+cmc-market-mcp demo agent — mode: FIXTURES (sample data)
+========================================================================
+
+[handshake] connected to cmc-market-mcp v1.0.0 (protocol 2024-11-05)
+[tools/list] 6 tools available: get_latest_quotes, get_new_listings, get_trending, get_top_movers, get_global_metrics, get_fear_and_greed
+
+------------------------------------------------------------------------
+Q1: What's new and moving in crypto today?
+[plan] 3 tool call(s): get_new_listings, get_trending, get_top_movers
+  -> tools/call get_new_listings({"limit": 5})
+     summary: 5 newest listings on CoinMarketCap; most recent include NEBC, HBPY, VRDC.
+     meta: endpoint=/v1/cryptocurrency/listings/new credits_used_total=1 source=fixture sample data
+  -> tools/call get_trending({"limit": 5})
+     summary: Top 5 trending coins right now; leading the list: BTC, DOGE, SOL.
+     meta: endpoint=/v1/cryptocurrency/trending/latest credits_used_total=2 source=fixture sample data
+  -> tools/call get_top_movers({"limit": 5, "time_period": "24h"})
+     summary: Biggest movers over 24h: top gainer NEBC +38.50%; top loser ZPHR -18.42%
+     meta: endpoint=/v1/cryptocurrency/trending/gainers-losers credits_used_total=3 source=fixture sample data
+
+ANSWER: Newest listings: Nebula Compute (NEBC, added 2026-12-04), Harbor Pay (HBPY, added 2026-12-03), Verdant Carbon (VRDC, added 2026-12-03). Trending now: BTC, DOGE, SOL. Biggest 24h mover up is Nebula Compute (NEBC) +38.50% at $0.0842; biggest loser is Zephyr Chain (ZPHR) -18.42%.
+
+------------------------------------------------------------------------
+Q2: Is BTC dominance rising, and how big is the whole market?
+[plan] 2 tool call(s): get_global_metrics, get_latest_quotes
+  -> tools/call get_global_metrics({})
+     summary: Total crypto market cap is $3.36T; BTC dominance is 57.40% and rising (+0.88% vs yesterday).
+     meta: endpoint=/v1/global-metrics/quotes/latest credits_used_total=4 source=fixture sample data
+  -> tools/call get_latest_quotes({"symbols": "BTC"})
+     summary: BTC is trading at $97,412.55 (+2.84% in 24h).
+     meta: endpoint=/v1/cryptocurrency/quotes/latest credits_used_total=5 source=fixture sample data
+
+ANSWER: Yes — BTC dominance is rising: it is 57.40% of the market now versus 56.90% yesterday (+0.88%). The total crypto market cap is $3.36T with $156.79B traded in 24h, and BTC itself is at $97,412.55 (+2.84% in 24h).
+
+------------------------------------------------------------------------
+Q3: How fearful or greedy is the market right now, and what are BTC and ETH doing?
+[plan] 2 tool call(s): get_fear_and_greed, get_latest_quotes
+  -> tools/call get_fear_and_greed({"days": 7})
+     summary: Fear & Greed index is 34 (Fear); over the last 7 days it has become more fearful (-7 points).
+     meta: endpoint=/v3/fear-and-greed/latest credits_used_total=7 source=fixture sample data
+  -> tools/call get_latest_quotes({"symbols": "BTC,ETH"})
+     summary: BTC is trading at $97,412.55 (+2.84% in 24h); 2 quotes returned.
+     meta: endpoint=/v1/cryptocurrency/quotes/latest credits_used_total=8 source=fixture sample data
+
+ANSWER: The Fear & Greed index reads 34 — Fear. Over the last 7 days the index moved -7 points — sentiment is getting more fearful. Meanwhile: BTC $97,412.55 (+2.84% 24h); ETH $3,412.08 (+1.92% 24h).
+
+========================================================================
+Demo complete.

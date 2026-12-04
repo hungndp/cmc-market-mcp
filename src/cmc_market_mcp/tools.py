@@ -245,8 +245,13 @@ def get_fear_and_greed(client: CMCClient, args: dict[str, Any]) -> dict[str, Any
         "timestamp": latest.get("timestamp"),
     }
     if days > 1:
-        history_payload = client.fear_and_greed_history(days) or {}
-        rows = history_payload.get("data") or []
+        history_payload = client.fear_and_greed_history(days)
+        if isinstance(history_payload, list):
+            rows = history_payload
+        elif isinstance(history_payload, dict):
+            rows = history_payload.get("data") or []
+        else:
+            rows = []
         data["history"] = [
             {
                 "value": row.get("value"),

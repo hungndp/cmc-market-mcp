@@ -35,8 +35,15 @@ agent answer trend questions from single calls. The envelope
 - `docs/evidence/demo-fixtures-output.txt` — full demo trace in offline
   fixture mode (sample data, labelled as such).
 - `docs/evidence/live-smoke-test.txt` — captured live run against
-  pro-api.coinmarketcap.com once a real key is configured (request paths,
-  tool summaries and credit counts; the key itself never appears).
+  pro-api.coinmarketcap.com with a real key (request paths, tool
+  summaries and credit counts; the key itself never appears). Verified
+  2026-12-04 on the free Basic plan: quotes, global metrics and
+  Fear & Greed (latest + history) answer live; listings/new, trending
+  and gainers-losers return plan error 1006 on Basic and unlock on the
+  Startup tier granted to hackathon entrants — the demo degrades
+  gracefully and answers from whichever tools the plan allows. The live
+  run also caught and fixed two real-envelope bugs (string `"0"`
+  error_code on v3 endpoints; list-shaped history payload).
 
 ## Remaining manual steps (account holder)
 

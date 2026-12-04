@@ -144,24 +144,32 @@ def compose(question: str, results: list[tuple[str, dict[str, Any]]]) -> str:
     by_tool = {name: res["data"] for name, res in results}
     q = question.lower()
 
-    if "get_new_listings" in by_tool:
-        new = by_tool["get_new_listings"]
-        trending = by_tool["get_trending"]
-        movers = by_tool["get_top_movers"]
-        newest = ", ".join(
-            f"{c['name']} ({c['symbol']}, added {str(c.get('date_added'))[:10]})"
-            for c in new[:3]
-        )
-        trend_names = ", ".join(c["symbol"] for c in trending[:3])
-        gainer = movers["gainers"][0]
-        loser = movers["losers"][0]
-        return (
-            f"Newest listings: {newest}. Trending now: {trend_names}. "
-            f"Biggest 24h mover up is {gainer['name']} ({gainer['symbol']}) "
-            f"{_fmt_pct(gainer['percent_change_24h'])} at {_fmt_usd(gainer['price'])}; "
-            f"biggest loser is {loser['name']} ({loser['symbol']}) "
-            f"{_fmt_pct(loser['percent_change_24h'])}."
-        )
+    if any(t in by_tool for t in ("get_new_listings", "get_trending", "get_top_movers")):
+        parts: list[str] = []
+        if "get_new_listings" in by_tool:
+            new = by_tool["get_new_listings"]
+            newest = ", ".join(
+                f"{c['name']} ({c['symbol']}, added {str(c.get('date_added'))[:10]})"
+                for c in new[:3]
+            )
+            parts.append(f"Newest listings: {newest}.")
+        if "get_trending" in by_tool:
+            trending = by_tool["get_trending"]
+            trend_names = ", ".join(c["symbol"] for c in trending[:3])
+            parts.append(f"Trending now: {trend_names}.")
+        if "get_top_movers" in by_tool:
+            movers = by_tool["get_top_movers"]
+            if movers.get("gainers") and movers.get("losers"):
+                gainer = movers["gainers"][0]
+                loser = movers["losers"][0]
+                parts.append(
+                    f"Biggest 24h mover up is {gainer['name']} ({gainer['symbol']}) "
+                    f"{_fmt_pct(gainer['percent_change_24h'])} at {_fmt_usd(gainer['price'])}; "
+                    f"biggest loser is {loser['name']} ({loser['symbol']}) "
+                    f"{_fmt_pct(loser['percent_change_24h'])}."
+                )
+        if parts:
+            return " ".join(parts)
 
     if "get_global_metrics" in by_tool:
         m = by_tool["get_global_metrics"]
@@ -226,6 +234,7 @@ def run(fixtures: bool) -> int:
         print(f"[tools/list] {len(tools)} tools available: "
               + ", ".join(t["name"] for t in tools))
 
+        total_failures = 0
         for index, question in enumerate(QUESTIONS, start=1):
             print("\n" + "-" * 72)
             print(f"Q{index}: {question}")
@@ -233,16 +242,28 @@ def run(fixtures: bool) -> int:
             print(f"[plan] {len(steps)} tool call(s): "
                   + ", ".join(name for name, _ in steps))
             results: list[tuple[str, dict[str, Any]]] = []
+            failures = 0
             for name, arguments in steps:
-                result = client.call_tool(name, arguments)
-                results.append((name, result))
                 print(f"  -> tools/call {name}({json.dumps(arguments)})")
+                try:
+                    result = client.call_tool(name, arguments)
+                except RuntimeError as exc:
+                    failures += 1
+                    total_failures += 1
+                    print(f"     error: {exc}")
+                    continue
+                results.append((name, result))
                 print(f"     summary: {result['summary']}")
                 print(f"     meta: endpoint={result['meta']['endpoint']} "
                       f"credits_used_total={result['meta']['credits_used_total']} "
                       f"source={result['meta']['source']}")
             answer = compose(question, results)
             print(f"\nANSWER: {answer}")
+        if total_failures:
+            print(f"\n[note] {total_failures} tool call(s) above were refused by the "
+                  "current API plan (free Basic). Those endpoints unlock on the "
+                  "Startup tier CoinMarketCap grants to hackathon entrants; the "
+                  "agent answers from whichever tools the plan allows.")
     finally:
         proc.terminate()
         try:
@@ -253,6 +274,23 @@ def run(fixtures: bool) -> int:
     print("\n" + "=" * 72)
     print("Demo complete.")
     return 0
+
+
+def _load_dotenv() -> None:
+    """Minimal .env loader (same rules as the server): KEY=VALUE lines from
+    ./.env or the repo-root .env, never overriding the real environment."""
+    for candidate in (Path.cwd() / ".env", REPO_ROOT / ".env"):
+        try:
+            lines = candidate.read_text(encoding="utf-8").splitlines()
+        except OSError:
+            continue
+        for line in lines:
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, value = line.split("=", 1)
+            os.environ.setdefault(key.strip(), value.strip().strip("'\""))
+        break
 
 
 def main() -> int:
@@ -271,6 +309,7 @@ def main() -> int:
     args = parser.parse_args()
 
     if args.live:
+        _load_dotenv()
         if not os.environ.get("CMC_API_KEY"):
             print(
                 "error: --live needs CMC_API_KEY in the environment or a .env file.",

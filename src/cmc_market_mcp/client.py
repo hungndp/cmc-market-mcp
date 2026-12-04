@@ -131,6 +131,11 @@ def _parse_envelope(response: TransportResponse) -> dict[str, Any]:
 
     status_block = payload.get("status") or {}
     error_code = status_block.get("error_code") or 0
+    if isinstance(error_code, str):
+        try:
+            error_code = int(error_code)
+        except ValueError:
+            pass
     error_message = status_block.get("error_message")
 
     if response.status == 200 and not error_code:

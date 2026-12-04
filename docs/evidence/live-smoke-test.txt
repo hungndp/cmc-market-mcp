@@ -1,0 +1,47 @@
+========================================================================
+cmc-market-mcp demo agent — mode: LIVE CoinMarketCap API
+========================================================================
+
+[handshake] connected to cmc-market-mcp v1.0.0 (protocol 2024-11-05)
+[tools/list] 6 tools available: get_latest_quotes, get_new_listings, get_trending, get_top_movers, get_global_metrics, get_fear_and_greed
+
+------------------------------------------------------------------------
+Q1: What's new and moving in crypto today?
+[plan] 3 tool call(s): get_new_listings, get_trending, get_top_movers
+  -> tools/call get_new_listings({"limit": 5})
+     error: tool get_new_listings failed: CoinMarketCap API error: Your API Key subscription plan doesn't support this endpoint. | cmc_error_code=1006 | http_status=403
+  -> tools/call get_trending({"limit": 5})
+     error: tool get_trending failed: CoinMarketCap API error: Your API Key subscription plan doesn't support this endpoint. | cmc_error_code=1006 | http_status=403
+  -> tools/call get_top_movers({"limit": 5, "time_period": "24h"})
+     error: tool get_top_movers failed: CoinMarketCap API error: Your API Key subscription plan doesn't support this endpoint. | cmc_error_code=1006 | http_status=403
+
+ANSWER: No answer could be composed from the tool results.
+
+------------------------------------------------------------------------
+Q2: Is BTC dominance rising, and how big is the whole market?
+[plan] 2 tool call(s): get_global_metrics, get_latest_quotes
+  -> tools/call get_global_metrics({})
+     summary: Total crypto market cap is $1.85T; BTC dominance is 56.32% and falling (-1.66% vs yesterday).
+     meta: endpoint=/v1/global-metrics/quotes/latest credits_used_total=1 source=live CoinMarketCap API
+  -> tools/call get_latest_quotes({"symbols": "BTC"})
+     summary: BTC is trading at $51,846.91 (-7.99% in 24h).
+     meta: endpoint=/v1/cryptocurrency/quotes/latest credits_used_total=2 source=live CoinMarketCap API
+
+ANSWER: Yes — BTC dominance is falling: it is 56.32% of the market now versus 57.97% yesterday (-1.66%). The total crypto market cap is $1.85T with $234.24B traded in 24h, and BTC itself is at $51,846.91 (-7.99% in 24h).
+
+------------------------------------------------------------------------
+Q3: How fearful or greedy is the market right now, and what are BTC and ETH doing?
+[plan] 2 tool call(s): get_fear_and_greed, get_latest_quotes
+  -> tools/call get_fear_and_greed({"days": 7})
+     summary: Fear & Greed index is 5 (Extreme fear); over the last 7 days it has become more fearful (-4 points).
+     meta: endpoint=/v3/fear-and-greed/latest credits_used_total=4 source=live CoinMarketCap API
+  -> tools/call get_latest_quotes({"symbols": "BTC,ETH"})
+     summary: BTC is trading at $51,846.91 (-7.99% in 24h); 2 quotes returned.
+     meta: endpoint=/v1/cryptocurrency/quotes/latest credits_used_total=5 source=live CoinMarketCap API
+
+ANSWER: The Fear & Greed index reads 5 — Extreme fear. Over the last 7 days the index moved -4 points — sentiment is getting more fearful. Meanwhile: BTC $51,846.91 (-7.99% 24h); ETH $1,555.44 (-1.44% 24h).
+
+[note] 3 tool call(s) above were refused by the current API plan (free Basic). Those endpoints unlock on the Startup tier CoinMarketCap grants to hackathon entrants; the agent answers from whichever tools the plan allows.
+
+========================================================================
+Demo complete.

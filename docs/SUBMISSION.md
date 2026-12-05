@@ -45,7 +45,13 @@ agent answer trend questions from single calls. The envelope
   run also caught and fixed two real-envelope bugs (string `"0"`
   error_code on v3 endpoints; list-shaped history payload).
 
-## Remaining manual steps (account holder)
+## Submission status — COMPLETE (2026-12-05)
+
+- DoraHacks BUIDL: https://dorahacks.io/build/53296 (track: AI Agents and Automation)
+- X post: https://x.com/justalilgabby/status/2129105179517816870 (demo video attached, #BuildwithCMC)
+- Form submitted by the account holder on 2026-12-05. Judging 2026-12-10 → 12-25, results 2026-12-30.
+
+## Manual steps (done)
 
 1. Register the project on DoraHacks and paste the repo + demo links.
 2. Post on X about the build with the DoraHacks link, the demo video

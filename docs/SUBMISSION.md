@@ -48,5 +48,7 @@ agent answer trend questions from single calls. The envelope
 ## Remaining manual steps (account holder)
 
 1. Register the project on DoraHacks and paste the repo + demo links.
-2. Post on X about the build with the DoraHacks link, a demo video and
+2. Post on X about the build with the DoraHacks link, the demo video
+   (`demo/demo.mp4`, a 56-second terminal recording of the fixture-mode
+   demo agent) and
    #BuildwithCMC, then paste the post URL into the submission form.
